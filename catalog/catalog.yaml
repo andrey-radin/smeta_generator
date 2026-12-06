@@ -1,0 +1,517 @@
+# Каталог типовых работ для генерации смет на разработку сайтов.
+# Источник: лист «Типовые задачи» шаблона v1.0.2 + разбор 11 реальных смет
+# + собственные оценки из реальных проектов (booking_page, price_page и др.).
+#
+# ПРАВИЛО РОСТА: шаблон покрывает не всё. Если в спеке появляется тип страницы
+# или работа, которой нет в каталоге — СНАЧАЛА добавить её сюда (page_types
+# или items) с диапазоном часов, ПОТОМ использовать в спеке. Оценки «из головы»
+# без фиксации в каталоге = потерянное знание.
+# Проверка покрытия: python audit.py
+#
+# Формат часов:
+#   fix: N            — фиксированное количество часов
+#   range: [a, b]     — диапазон, по умолчанию берётся середина
+#   tiers: {simple, medium, hard} — сложность выбирается в анкете
+#   per_page: N       — часы за единицу (страницу/элемент), количество из анкеты
+#   percent_of: <ref> — процент от другой позиции (см. calc_rules)
+#
+# Роли: management (Управление), design (Дизайн), development (Разработка),
+#       marketing (Маркетинг). Пустая роль = 0.
+# Управление почти везде НЕ задаётся вручную — считается по calc_rules.management.
+
+meta:
+  template_file: "{Пример} Типовая смета на разработку веб-сайта v 1.0.2.xlsx"
+  currency: RUB
+  vat_rate: 0.05
+  default_rate_per_hour: 2520        # ₽ без НДС; в сметах встречается 2400–2700
+  management_rule:
+    description: "Управление = CEILING(сумма часов design+development+marketing × rate, 0.5)"
+    default_rate: 0.20               # в файлах встречается 0.15–0.20
+    min_step: 0.5
+  notes_defaults:
+    - "Управление проектом включает: коммуникация с заказчиком, постановка и контроль задач, координация рабочей группы, документооборот."
+    - "Стоимость домена и хостинга не включена в смету. Приобретается на стороне клиента."
+    - "В смету включено тестовое наполнение контентом, не более 5 элементов."
+    - "Смета носит ориентировочный характер и будет уточнена после разработки ТЗ и дизайна главной страницы."
+
+  # Правила стиля колонки «Примечание» (смета уходит клиенту и в договор):
+  note_rules:
+    - "Описывать ЧТО входит в работу — объём и состав, который можно защитить в договоре."
+    - "Для дизайна: тип макета (статичный/интерактивный), число кругов правок, состав элементов."
+    - "Для разработки: предполагаемый функционал страницы (что на ней есть и как работает)."
+    - "Границы объёма фиксировать явно: «без онлайн-оплаты», «полное наполнение — Заказчик»."
+    - "Ключевые строки этапов заканчивать артефактом: «Результат: согласованный мудборд / комплект макетов / подписанное ТЗ / работающий сайт»."
+    - "Примечание описывает документ или работу, а не его гипотетическое содержание: для ТЗ — «состав и структура документа», без перечисления будущих требований."
+    - "ЗАПРЕЩЕНО: внутренние расчёты, проценты, часы, «оценка повышена», мета-комментарии, «прочие работы» без расшифровки."
+    - "ЗАПРЕЩЕНО обещать то, чего нет в смете, и расписывать отсутствующий функционал."
+
+# ---------------------------------------------------------------------------
+# Типы страниц: дефолтные часы дизайна и разработки + шаблон примечания.
+# Используются для постраничной разбивки (дизайн-макеты и вёрстка).
+# complexity: simple | medium | hard — выбирается в анкете, default = medium.
+# ---------------------------------------------------------------------------
+page_types:
+  main_page:
+    label: "Главная страница"
+    design:      {simple: 8,  medium: 16, hard: 32}
+    development: {simple: [40, 60], medium: [60, 80], hard: [80, 120]}
+    note_design: "Финализация дизайн-концепции или сборка с нуля. Макет по согласованной концепции, 2 круга правок."
+    note_dev:    "Вёрстка и программирование главной страницы по дизайн-макету."
+  section_page:
+    label: "Раздел (разводящая)"
+    design:      {simple: 4,  medium: 7,  hard: 12}
+    development: {simple: [4, 8],  medium: [6, 12], hard: [12, 20]}
+    note_design: "Дизайн-макет раздела/листинга."
+    note_dev:    "Шаблон раздела: вывод карточек/элементов, навигация."
+  card_page:
+    label: "Карточка (детальная страница)"
+    design:      {simple: 4,  medium: 8,  hard: 14}
+    development: {simple: [8, 12], medium: [12, 20], hard: [16, 25]}
+    note_design: "Дизайн-макет детальной страницы (карточка товара/услуги/статьи)."
+    note_dev:    "Шаблон детальной страницы: контент, связанные элементы, формы."
+  catalog_page:
+    label: "Каталог с фильтрацией"
+    design:      {simple: 8,  medium: 12, hard: 20}
+    development: {simple: [24, 30], medium: [30, 40], hard: [40, 60]}
+    note_design: "Страница типа каталог с фильтрацией и сортировкой."
+    note_dev:    "Каталог: фильтрация, ЧПУ, постраничная навигация, SEO-шаблоны."
+    requires: [catalog]
+  text_page:
+    label: "Текстовая страница"
+    design:      {simple: 2,  medium: 4,  hard: 8}
+    development: {simple: [2, 4],  medium: [4, 8],  hard: [8, 12]}
+    note_design: "Текстово-графическая страница, статичный макет."
+    note_dev:    "Текстовая страница; для политик/согласий — шаблонная реализация ~0.5 ч."
+  contacts_page:
+    label: "Контакты"
+    design:      {simple: 3,  medium: 6,  hard: 10}
+    development: {simple: [6, 8],  medium: [6, 10], hard: [10, 16]}
+    note_design: "Страница контактов: карта, реквизиты, формы."
+    note_dev:    "Контакты: карта, реквизиты, формы обратной связи."
+  search_page:
+    label: "Поиск и результаты поиска"
+    design:      {simple: 2,  medium: 3,  hard: 6}
+    development: {simple: [8, 12], medium: [8, 16], hard: [16, 24]}
+    note_design: "Страница поиска + результаты (успешный поиск / ничего не найдено)."
+    note_dev:    "Поиск по сайту и страница результатов."
+    requires: [search]
+  booking_page:
+    label: "Онлайн-запись / бронирование"
+    design:      {simple: 6,  medium: 8,  hard: 12}
+    development: {simple: [14, 18], medium: [18, 24], hard: [24, 36]}
+    note_design: "Форма записи/бронирования: выбор услуги, специалиста, даты и времени."
+    note_dev:    "Запись/бронирование: форма со слотами, статусы, уведомления. Без интеграции с МИС/CRM слоты задаются вручную в CMS."
+    requires: [booking]
+  price_page:
+    label: "Прайс / тарифы"
+    design:      {simple: 4,  medium: 8,  hard: 12}
+    development: {simple: [8, 12],  medium: [10, 16], hard: [16, 24]}
+    note_design: "Страница цен/тарифов: таблицы, аккордеоны, сравнение."
+    note_dev:    "Прайс: таблицы и списки цен по направлениям, аккордеоны категорий."
+  lk_page:
+    label: "Личный кабинет"
+    design:      {simple: 10, medium: 14, hard: 20}
+    development: {simple: [24, 30], medium: [30, 40], hard: [40, 60]}
+    note_design: "Личный кабинет, включая формы авторизации."
+    note_dev:    "ЛК: авторизация, профиль, личные данные, заказы/обращения."
+    requires: [personal_account]
+  error_404:
+    label: "404 / 503"
+    design:      {simple: 1,  medium: 1.5, hard: 2}
+    development: {simple: 2,  medium: 3,   hard: 4}
+    note_design: "Страница ошибки, статичный макет."
+    note_dev:    "Страница 404 (и 503 при необходимости)."
+    always: true
+  policy_pages:
+    label: "Политики и согласия"
+    design:      {simple: 0,  medium: 0,   hard: 0}
+    development: {simple: 0.5, medium: 0.5, hard: 1}
+    note_dev:    "Текстовые страницы: Пользовательское соглашение, Согласие на обработку ПДн, Политика ПДн, Политика Cookies."
+    always: true
+    count_hint: "по числу документов (~4)"
+  cookie_notice:
+    label: "Cookie-нотификатор"
+    design:      {simple: 0.5, medium: 0.5, hard: 1}
+    development: {simple: 1,   medium: 2,   hard: 4}
+    note_design: "Плашка/баннер согласия на cookies."
+    note_dev:    "Cookie-нотификатор + логика согласия."
+    always: true
+
+# Страницы, которые по умолчанию есть в каждом проекте (можно отключить).
+always_include: [error_404, policy_pages, cookie_notice]
+
+# ---------------------------------------------------------------------------
+# Услуги/позиции по этапам. stage — логический этап; в анкете этапы
+# можно включать/исключать и переименовывать.
+# ---------------------------------------------------------------------------
+stages:
+  - id: analytics
+    label: "Аналитика и сбор требований"
+    order: 1
+  - id: ux
+    label: "Проектирование UX / прототипирование"
+    order: 2
+  - id: concept
+    label: "Дизайн-концепция"
+    order: 3
+  - id: design
+    label: "Дизайн-макеты"
+    order: 4
+  - id: dev
+    label: "Программирование и вёрстка"
+    order: 5
+  - id: launch
+    label: "Запуск и поддержка"
+    order: 6
+  - id: extras
+    label: "Дополнительно (не включено в смету)"
+    order: 7
+
+items:
+  # --- Этап: Аналитика ---
+  - id: analytics_research
+    stage: analytics
+    name: "Анализ и исследование"
+    note: "1. Установочная сессия с Заказчиком.\n2. Цели проекта и критерии успеха.\n3. Анализ ЦА: портрет, потребности, поведение.\n4. Конкурентный анализ: сайты конкурентов, УТП."
+    roles: {marketing: {tiers: {simple: 20, medium: 40, hard: 80}}, design: {tiers: {simple: 8, medium: 16, hard: 32}}}
+  - id: custdev
+    stage: analytics
+    name: "CustDev / исследование продукта"
+    note: "Интервью, анализ обратной связи, проверка гипотез. Рекомендуется для продуктовых проектов."
+    optional: true
+    roles: {marketing: {range: [20, 40]}}
+  - id: semantic_core
+    stage: analytics
+    name: "Сбор семантического ядра"
+    note: "Ключевые слова и фразы для поиска; учитывается в структуре и базовой SEO."
+    optional: true
+    roles: {marketing: {range: [6, 12]}}
+  - id: tz_draft
+    stage: analytics
+    name: "Начальная разработка ТЗ"
+    note: "1. Бизнес-требования. 2. Первичные технические требования. 3. Функциональные требования. Результат: черновик ТЗ."
+    roles: {development: {range: [10, 20]}, management_note: "часто фикс. 4–8 ч"}
+  - id: tz_final
+    stage: ux
+    name: "Финальное техническое задание"
+    note: "Актуализация требований по результатам прототипирования: цели, ЦА, дизайн, вёрстка, роли, CMS, структура, функциональные требования, SEO, безопасность, масштабируемость, сценарии для тестов."
+    roles: {development: {range: [10, 80]}, marketing: {range: [4, 16]}}
+    complexity_note: "Простое ТЗ 10–20 ч, сложное (большой сайт, типы данных) 40–80 ч"
+
+  # --- Этап: UX / прототипирование ---
+  - id: mindmap
+    stage: ux
+    name: "Структура сайта и навигация (Mind Map)"
+    note: "Структура сайта, логические связи страниц и элементов. Результат: карта разделов / таблица структуры."
+    roles: {design: {range: [6, 12]}}
+  - id: user_flows
+    stage: ux
+    name: "Пользовательские сценарии (User Flows)"
+    note: "Пошаговые схемы взаимодействия для ключевых целей (заявка, покупка, регистрация)."
+    optional: true
+    roles: {design: {range: [4, 12]}}
+  - id: prototype_content
+    stage: ux
+    name: "Контент для прототипов"
+    note: "Черновые тексты для страниц с учётом tone of voice."
+    roles: {marketing: {per_page: 1.5}}
+  - id: wireframes
+    stage: ux
+    name: "Вайрфреймы"
+    note: "Low Fi: 4–6 ч/стр; Mid Fi: 8–10 ч/стр; High Fi: 12–16 ч/стр."
+    roles: {design: {tiers: {simple: 5, medium: 9, hard: 14}, per_page: true}}
+  - id: interactive_prototype
+    stage: ux
+    name: "Интерактивный прототип"
+    note: "Сборка вайрфреймов в кликабельный прототип по пользовательским сценариям."
+    optional: true
+    roles: {design: {range: [12, 32]}}
+  - id: prototype_testing
+    stage: ux
+    name: "Тестирование пользовательских сценариев"
+    note: "Фокус-группы / A/B-тестирование прототипов."
+    optional: true
+    roles: {marketing: {range: [8, 24]}}
+  - id: prototype_revision
+    stage: ux
+    name: "Доработка прототипа по результатам тестирования"
+    note: "Итерация прототипа на основе данных тестирования сценариев."
+    optional: true
+    roles: {design: {range: [4, 12]}}
+
+  # --- Этап: Дизайн-концепция ---
+  - id: moodboard
+    stage: concept
+    name: "Мудборд"
+    note: "Визуальная коллекция идей, цветов, стилей — настроение и направление дизайна."
+    roles: {design: {range: [3, 6]}}
+  - id: design_concept
+    stage: concept
+    name: "Дизайн-концепция главной страницы"
+    note: "Одна-две концепции: до трёх экранов, десктоп. Не финальный макет под вёрстку."
+    roles: {design: {tiers: {simple: 16, medium: 32, hard: 64}}}
+    complexity_note: "простая 16 ч / средняя 32 ч / сложная 64 ч"
+
+  # --- Этап: Дизайн-макеты (постраничные позиции генерируются из page_types) ---
+  - id: ui_kit
+    stage: design
+    name: "UI-kit"
+    note: "Шрифты, цвета, заголовки, изображения, текстовые стили, списки, типовые элементы."
+    roles: {design: {tiers: {simple: 4, medium: 12, hard: 32}}}
+  - id: micro_animations
+    stage: design
+    name: "Микро-анимации"
+    note: "Анимации кнопок/ссылок, hover/focus, появление контента при скролле."
+    optional: true
+    roles: {design: {range: [4, 12]}}
+  - id: adaptive_layouts
+    stage: design
+    name: "Разработка адаптивных макетов"
+    calc: percent_of
+    percent_of: "sum(design_hours:page_rows)"
+    percent_options:
+      variant1_auto: {label: "На усмотрение исполнителя", value: 0.15, range: [0.10, 0.15]}
+      variant2_personal: {label: "Персональный (3–4 разрешения, согласование)", value: 0.30}
+    note: "Вариант 1 — 10–15% от суммы дизайна страниц; Вариант 2 — ~30%. Интерактивные макеты: +20% к странице."
+  - id: interactive_mockups
+    stage: design
+    name: "Интерактивные макеты"
+    calc: percent_of
+    percent_of: "sum(design_hours:page_rows)"
+    percent: 0.20
+    optional: true
+    note: "Прибавка ~20% к стоимости дизайна страниц."
+  - id: design_check
+    stage: design
+    name: "Design Check"
+    note: "Ревью работы арт-директором, корректировки в случае необходимости."
+    roles: {design: {per_page: 0.4}}   # 0.25–0.5 ч на страницу
+  - id: content_adaptation
+    stage: design
+    name: "Адаптация контента для макетов"
+    note: "Создание или трансформация текстового контента для страниц с учётом tone of voice под дизайн-макеты."
+    roles: {marketing: {per_page: 1.5}}
+  - id: design_revision
+    stage: design
+    name: "Доработка дизайн-макетов"
+    note: "Доработка макетов по замечаниям Заказчика в рамках согласованных правок; подготовка макетов и UI-kit к передаче в разработку (иконки, favicon, изображения для типовых блоков)."
+    roles: {design: {range: [4, 12]}}
+  - id: misc_design
+    stage: design
+    name: "Прочие работы (дизайн)"
+    note: "Формы ОС, favicon, отрисовка инфографик и др. мелкие работы."
+    roles: {design: {range: [4, 12]}}
+
+  # --- Этап: Программирование и вёрстка ---
+  - id: project_setup
+    stage: dev
+    name: "Разворачивание проекта, архитектура"
+    note: "Инициализация, архитектура, базовые переменные, git, тестовый стенд."
+    roles: {development: {range: [2, 4]}}
+  - id: email_templates
+    stage: dev
+    name: "Вёрстка писем"
+    note: "Шаблоны транзакционных писем и уведомлений. Кол-во — число шаблонов."
+    optional: true
+    roles: {development: {per_page: 6, range_note: "6–8 ч за шаблон"}}
+  - id: order_form
+    stage: dev
+    name: "Оформление заказа/заявки (без онлайн-оплаты)"
+    note: "Форма заказа/заявки: выбор позиций, поля, уведомления менеджеру и клиенту. Оплата и расчёт доставки в состав работ не входят."
+    roles: {development: {range: [16, 28]}, marketing: {range: [2, 6]}}
+  - id: forms_recaptcha
+    stage: dev
+    name: "Формы и защита (reCAPTCHA/SmartCaptcha)"
+    note: "Защита форм обратной связи от спама."
+    roles: {development: {fix: 3}}
+  - id: admin_panel
+    stage: dev
+    name: "Настройка административной панели (CMS)"
+    note: "Типы контента, кастомные поля, меню, баннеры, роли и права редакторов."
+    optional: true
+    roles: {development: {range: [8, 20]}}
+  - id: integrations
+    stage: dev
+    name: "Формы и интеграции"
+    note: "Формы ОС, CRM (Bitrix24/amoCRM), чаты, счётчики аналитики, карты, уведомления на e-mail. Состав уточняется в ТЗ."
+    roles: {development: {range: [12, 40]}, marketing: {range: [2, 8]}}
+  - id: shop_bitrix
+    stage: dev
+    name: "Магазин (1С-Bitrix)"
+    note: "Типовой магазин: ТП, корзина, оформление заказа, доставки, эквайринг. ~80–120 ч."
+    optional: true
+    requires: [ecommerce]
+    roles: {development: {range: [80, 120]}}
+  - id: shop_laravel
+    stage: dev
+    name: "Магазин (Laravel/самопис)"
+    note: "Аналог магазина на self-written: ~на 50% больше, чем на Bitrix. 120–180 ч."
+    optional: true
+    requires: [ecommerce]
+    roles: {development: {range: [120, 180]}}
+  - id: integration_1c_bitrix
+    stage: dev
+    name: "Интеграция с 1С (Bitrix)"
+    note: "Обмен номенклатурой/ценами/остатками."
+    optional: true
+    roles: {development: {range: [30, 35]}}
+  - id: integration_1c_laravel
+    stage: dev
+    name: "Интеграция с 1С (Laravel/самопис)"
+    note: "На ~50% больше, чем на Bitrix."
+    optional: true
+    roles: {development: {range: [45, 55]}}
+  - id: integration_hh
+    stage: dev
+    name: "Интеграция с hh.ru"
+    note: "Вакансии ↔ hh.ru."
+    optional: true
+    roles: {development: {range: [8, 14]}}
+  - id: favorites
+    stage: dev
+    name: "Избранное"
+    optional: true
+    roles: {development: {range: [10, 15]}}
+  - id: version_for_visually_impaired
+    stage: dev
+    name: "Версия для слабовидящих"
+    optional: true
+    roles: {development: {range: [24, 40]}}
+  - id: multilanguage
+    stage: dev
+    name: "Мультиязычность"
+    optional: true
+    roles: {development: {range: [36, 44]}, design: {range: [4, 8]}}
+    note: "Каждая дополнительная языковая версия — отдельная строка на этапе разработки: копия сайта с другим контентом, обычно ~40 н/ч на разработчика. Зависит от объёма контента."
+  - id: content_creation
+    stage: design
+    name: "Создание контента"
+    note: "Генерация уникального визуального контента с использованием технологий ИИ и/или подбор и обработка стоковых материалов; написание текстов (копирайтинг). Количество — по числу страниц/элементов сайта. Выполняется на этапе дизайна: дизайн без контента не прорабатывается."
+    optional: true
+    roles: {marketing: {per_page: 1.5}}
+  - id: content_fill
+    stage: dev
+    name: "Наполнение контентом"
+    note: "0.75 ч/страница, 0.5 ч/карточка, 0.25 ч/новость-статья. Клиент может наполнить сам; тестово всегда 5 элементов."
+    roles: {development: {per_page: 0.75}, marketing: {range: [2, 24]}}
+    per_item_rates: {page: 0.75, card: 0.5, news: 0.25}
+  - id: seo_basic
+    stage: dev
+    name: "Базовая SEO-оптимизация"
+    note: "sitemap.xml, robots.txt, мета-теги и шаблоны, 301-редиректы, подключение Метрики/Вебмастера."
+    roles: {development: {range: [10, 15]}, marketing: {range: [8, 15]}}
+  - id: seo_extended
+    stage: dev
+    name: "Расширенная SEO-оптимизация"
+    optional: true
+    roles: {marketing: {range: [20, 60]}}
+  - id: design_supervision
+    stage: dev
+    name: "Дизайн-надзор"
+    note: "Сверка вёрстки с макетами, приведение стилей к единому виду, адаптивность, UX-доработки. ~0.5 ч на страницу дизайна."
+    roles: {design: {per_page: 0.5}}
+  - id: dev_testing
+    stage: dev
+    name: "Тестирование на DEV-версии"
+    calc: percent_of
+    percent_of: "sum(development_hours:dev_rows)"
+    percent: 0.14                      # ~10–18%
+    percent_range: [0.10, 0.18]
+    note: "Адаптивность, функциональное тестирование (ручное+авто). Обычно 10–18% от разработки."
+  - id: prod_testing
+    stage: launch
+    name: "Тестирование на Prod-версии"
+    calc: percent_of
+    percent_of: "sum(development_hours:dev_rows)"
+    percent: 0.035                     # ~2–5%
+    percent_range: [0.02, 0.05]
+    note: "Финальное тестирование после публикации. Обычно 2–5% от разработки."
+  - id: hosting_setup
+    stage: launch
+    name: "Настройка хостинга"
+    roles: {development: {range: [2, 4]}}
+  - id: publishing
+    stage: launch
+    name: "Публикация сайта"
+    roles: {development: {range: [3, 4]}, management: {fix: 1}}
+  - id: docs_admin
+    stage: launch
+    name: "Документация: Руководство администратора"
+    optional: true
+    roles: {development: {range: [6, 10]}}
+  - id: docs_architecture
+    stage: launch
+    name: "Документация: Архитектура"
+    optional: true
+    roles: {development: {range: [10, 20]}}
+  - id: docs_integrations
+    stage: launch
+    name: "Документация: Интеграции"
+    optional: true
+    roles: {development: {range: [10, 20]}}
+  - id: docs_content_manager
+    stage: launch
+    name: "Документация: Руководство контент-менеджера"
+    optional: true
+    roles: {development: {range: [10, 30]}}
+  - id: training
+    stage: launch
+    name: "Обучение заказчика"
+    optional: true
+    roles: {development: {fix: 2}, management: {fix: 2}}
+
+  # --- Фикс-цена позиции (не часы) ---
+  - id: license_bitrix
+    stage: dev
+    name: "Покупка лицензии 1С-Bitrix"
+    price_type: fixed
+    fixed_price: {min: 17900, max: 40900, typical: 20500}
+    note: "Лицензии: Старт / Стандарт / Малый бизнес / Бизнес. https://www.1c-bitrix.ru/buy/products/cms.php"
+    optional: true
+    requires: [bitrix]
+  - id: license_tilda
+    stage: dev
+    name: "Покупка лицензии Tilda Publishing"
+    price_type: fixed
+    fixed_price: {typical: 6000}
+    note: "Personal, 1 сайт, 1 год."
+    optional: true
+    requires: [tilda]
+  - id: template_aspro
+    stage: dev
+    name: 'Покупка шаблона "Аспро"'
+    price_type: fixed
+    fixed_price: {typical: 39900}
+    note: "Решения Аспро. https://aspro.ru/shop/solutions/"
+    optional: true
+    requires: [aspro_template]
+
+  # --- Вариант «на базе шаблона» (плоский список страниц) ---
+  - id: template_setup
+    stage: dev
+    name: "Разворачивание сайта на платформенном решении"
+    note: "Настройка в соответствии с ТЗ, базовая стилизация под фирменный стиль."
+    roles: {development: {range: [8, 20]}, design: {range: [4, 10]}}
+    requires: [template_platform]
+  - id: template_page
+    stage: dev
+    name: "Настройка страницы на шаблоне"
+    note: "Страница на основе типового шаблона платформы (указать URL-образец)."
+    roles: {development: {range: [2, 6]}, design: {range: [1, 3]}}
+    requires: [template_platform]
+
+  # --- Вариант Tilda ---
+  - id: tilda_block
+    stage: dev
+    name: "Страница/блоки на Tilda"
+    note: "Оценка 2–4 н/ч на логический блок (Zero blocks) или страница со стандартными компонентами. Выполняется дизайнером; разработчик — только тестирование и публикация."
+    roles: {design: {range: [2, 4]}, management: {range: [0.5, 1]}}
+    requires: [tilda]
+
+  # --- Вариант Readymag / no-code промо ---
+  - id: nocode_promo
+    stage: design
+    name: "Промо-страница (no-code)"
+    note: "Дизайн-концепция + макет + адаптив + публикация на Readymag-подобной платформе."
+    roles: {design: {range: [30, 60]}, development: {range: [8, 16]}}
+    requires: [nocode_platform]
