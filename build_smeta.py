@@ -212,7 +212,7 @@ def render_sheet(wb, title, vspec, project):
     ws = wb.create_sheet(title[:31])
 
     bold = Font(bold=True)
-    ws["B1"] = "КОМПАНИЯ\nстратегия, аналитика, контент, дизайн, разработка, продвижение"
+    ws["B1"] = "ВЕБ-СТУДИЯ\nразработка и продвижение сайтов"
     ws["B1"].font = Font(bold=True, size=12)
     ws.merge_cells("B1:I1")
 
@@ -560,6 +560,16 @@ def build(spec_path: Path):
 
     wb = openpyxl.load_workbook(TEMPLATE)
     cover = wb["Обложка"]
+    # нейтрализация брендинга шаблона для open-source
+    for row in cover.iter_rows():
+        for c in row:
+            if isinstance(c.value, str):
+                c.value = (c.value
+                           .replace("Маркетинговой группой «Текарт» www.techart.ru",
+                                    "командой веб-студии")
+                           .replace("Маркетинговая группа «Текарт»:", "Услуги студии:")
+                           .replace("Текарт", "Студия")
+                           .replace("techart.ru", "example.com"))
     for ws in list(wb.worksheets):
         if ws.title != "Обложка":
             wb.remove(ws)
