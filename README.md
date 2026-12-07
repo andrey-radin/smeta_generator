@@ -47,7 +47,9 @@ flowchart TD
 | `intake_questions.yaml` | Опросник вводных (блоки A–F). Проходится **полностью** на каждый проект; неполные вводные → уточняющий вопрос, дефолты молча не подставляются. |
 | `catalog/catalog.yaml` | База знаний: типы страниц (`page_types`), позиции работ (`items`), правила примечаний (`note_rules`). Шаблон покрывает не всё — новая страница/работа сначала добавляется сюда. |
 | `specs/*.json` | Спецификации проектов: `project` (рамка) + `variants` (листы смет). Один JSON = один выходной xlsx. |
-| `build_smeta.py` | Генератор: JSON → xlsx по шаблону. |
+| `specs/answers/*.yaml` | Ответы опросника по проекту — вход для `make_spec.py`. |
+| `make_spec.py` | Генератор черновика спеки: answers.yaml → specs/<name>.json. Часы из каталога (середина диапазонов) — PM корректирует вручную. |
+| `build_smeta.py` | Генератор: JSON → xlsx по шаблону. Валидация: неизвестные id, дубли, `percent_of`, team + **warnings** при часах вне диапазонов каталога. |
 | `audit.py` | Аудит покрытия: какие `page_types`/`items` используются в спеках, какие id неизвестны, какие строки без привязки. |
 | `template/smeta_template.xlsx` | Базовый шаблон сметы (Обложка + пример листа). |
 | `out/*.xlsx` | Результат генерации. |
@@ -57,9 +59,15 @@ flowchart TD
 ## Быстрый старт
 
 ```powershell
-python build_smeta.py specs\pasta.json   # → out\pastamille.ru.xlsx
-python audit.py                          # аудит покрытия каталога
+python make_spec.py specs\answers\example.yaml   # опросник -> черновик specs\example.json
+python build_smeta.py specs\pasta.json          # → out\pastamille.ru.xlsx
+python audit.py                                  # аудит покрытия каталога
+python -m pytest tests/ -q                        # unit + smoke-тесты
 ```
+
+Типовой путь нового проекта: пройти `intake_questions.yaml` → заполнить
+`specs/answers/<проект>.yaml` → `make_spec.py` → скорректировать часы в JSON →
+`build_smeta.py`.
 
 Зависимости: Python 3.10+, `openpyxl`, `pyyaml`.
 

@@ -24,7 +24,7 @@ blocks:
     q: "Платформа разработки? (Laravel / 1С-Bitrix / Tilda / Readymag / шаблон Аспро / Next.js / другое)"
     type: choice
     options: [Laravel, "1С-Bitrix", Tilda, Readymag, "Bitrix + шаблон Аспро", Next.js, Другое]
-    maps_to: project.platform; включает requires: bitrix|tilda|aspro_template|template_platform|nocode_platform
+    maps_to: "project.platform; включает requires: bitrix|tilda|aspro_template|template_platform|nocode_platform"
 
   - id: A3
     q: "Ставка нормо-часа без НДС? С НДС? Есть ли скидка компании / условия (копирайт, портфолио)?"

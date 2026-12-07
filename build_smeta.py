@@ -220,7 +220,8 @@ def render_sheet(wb, title, vspec, project):
     ws["B4"] = "Платформа разработки:";            ws["B4"].font = bold
     ws["C4"] = vspec.get("platform", project.get("platform", ""))
     ws["B5"] = "Языковые версии:";                 ws["B5"].font = bold
-    ws["C5"] = project.get("languages", "")
+    lang = project.get("languages", "")
+    ws["C5"] = ", ".join(lang) if isinstance(lang, list) else lang
     ws["B6"] = "Стоимость нормо-часа, ₽ (с НДС):"; ws["B6"].font = bold
     ws["C6"] = f"=C7*(1+{vat})"
     ws["B7"] = "Стоимость нормо-часа, ₽ (без НДС):"; ws["B7"].font = bold
@@ -444,6 +445,47 @@ def render_sheet(wb, title, vspec, project):
 VALID_PERCENT_BASES = {"design_page_hours", "dev_hours"}
 
 
+def _catalog_bands(cat, row):
+    """role -> (lo, hi, src) ожидаемых часов из каталога для строки спеки.
+
+    Берёт min/max по тирам сложности (simple/medium/hard); если в строке
+    задан complexity — только этот тир. Возвращает {} если каталог молчит.
+    """
+    tiers = [row.get("complexity")] if row.get("complexity") else ["simple", "medium", "hard"]
+    bands = {}
+
+    def _add(role, spec, src):
+        vals = []
+        for t in tiers:
+            v = (spec or {}).get(t)
+            if isinstance(v, (list, tuple)):
+                vals += [x for x in v if isinstance(x, (int, float))]
+            elif isinstance(v, (int, float)):
+                vals.append(v)
+        if vals:
+            lo, hi = min(vals), max(vals)
+            cur = bands.get(role)
+            bands[role] = (min(lo, cur[0]), max(hi, cur[1]), src) if cur else (lo, hi, src)
+
+    pt = (cat.get("page_types") or {}).get(row.get("page_type") or "")
+    if pt:
+        for role in ("design", "development", "management", "marketing"):
+            sub = pt.get(role)
+            if isinstance(sub, dict):
+                _add(role, sub, f"page_type={row['page_type']}")
+    item = next((it for it in (cat.get("items") or [])
+                 if it.get("id") == row.get("item_id")), None)
+    if item:
+        for role, rs in (item.get("roles") or {}).items():
+            if role in ROLES:
+                rs = rs or {}
+                spec = rs.get("tiers")
+                if not spec and rs.get("range"):
+                    spec = {t: rs["range"] for t in ("simple", "medium", "hard")}
+                _add(role, spec, f"item={item['id']}")
+    return bands
+
+
 def validate_spec(spec, cat):
     """Проверяет спеку до рендера. Возвращает (errors, warnings)."""
     errors, warnings = [], []
@@ -515,6 +557,16 @@ def validate_spec(spec, cat):
             if not r.get("percent_of") and not any(hh.get(ro) for ro in ROLES) \
                     and not r.get("fixed_price"):
                 warnings.append(f"{rtag}: нет часов и не процентная строка — попадёт в смету пустой")
+            if hh and not r.get("percent_of"):
+                bands = _catalog_bands(cat, r)
+                for role, val in hh.items():
+                    b = bands.get(role)
+                    if b and isinstance(val, (int, float)) and val > 0:
+                        lo, hi, src = b
+                        if val < lo * 0.8 or val > hi * 1.2:
+                            warnings.append(
+                                f"{rtag}: hours.{role}={val:g} вне типичного диапазона "
+                                f"каталога {lo:g}–{hi:g} ({src})")
 
         for ri, ex in enumerate(v.get("extras") or []):
             etag = f"{tag} extras[{ri}] «{ex.get('name', '?')[:40]}»"

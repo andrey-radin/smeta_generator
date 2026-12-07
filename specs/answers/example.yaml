@@ -1,0 +1,87 @@
+# Пример файла ответов опросника для make_spec.py.
+# Скопируйте, заполните под проект, запустите:
+#   python make_spec.py specs/answers/<имя>.yaml
+# Результат — черновик specs/<имя>.json: часы из каталога (середина диапазонов),
+# PM обязан скорректировать под реальный проект.
+
+project:
+  domain: example-shop.ru
+  customer: ООО «Пример»
+  platform: Laravel
+  rate_no_vat: 2600
+  vat_rate: 0.2
+  languages: [ru]
+  manager: Имя Фамилия
+  phone: "8 (___) ___-__-__"
+  email: manager@example.com
+  portfolio: example.com
+  deadline: "дд.мм.гггг"
+  payment: "предоплата 50%, постоплата 50%"
+  validity: "14 дней"
+  # team:  # опционально — иначе DEFAULT_TEAM (все роли 1x20)
+  #   design: {people: 1, hpw: 20}
+  #   development: {people: 2, hpw: 30}
+
+# Этапы по умолчанию: tz / design / dev — можно переопределить:
+# stages:
+#   - {id: tz, label: "Этап 1. Аналитика и черновик ТЗ"}
+#   - {id: design, label: "Этап 2. Проектирование и разработка дизайна"}
+#   - {id: dev, label: "Этап 3. Разработка и запуск"}
+
+# Страницы -> автоматически две строки: дизайн-макет + разработка.
+# complexity: simple | medium | hard (по умолчанию medium)
+pages:
+  - page_type: main_page
+    name: "Главная страница"
+    complexity: medium
+  - page_type: catalog_page
+    name: "Каталог продукции"
+    complexity: hard
+  - page_type: card_page
+    name: "Карточка товара"
+    complexity: medium
+    count: 2            # N однотипных страниц -> имена с суффиксом (1), (2)
+  - page_type: contacts_page
+    complexity: simple
+
+# always_include: true (по умолчанию) добавит error_404, policy_pages,
+# cookie_notice. Поставьте false, чтобы исключить.
+
+# Работы из каталога -> строка с часами по тирам.
+# stage можно переопределить; иначе маппинг catalog stage -> этап спеки.
+items:
+  - id: analytics_research
+    complexity: medium
+  - id: tz_draft
+    complexity: medium
+  - id: design_concept
+    complexity: medium
+  - id: seo_basic
+    complexity: medium
+  # процентные строки (часы посчитает resolve_percent_rows при сборке):
+  - id: adaptive_layouts
+    percent_of: design_page_hours
+    percent: 0.15
+    role: design
+    stage: design
+  - id: dev_testing
+    percent_of: dev_hours
+    percent: 0.1
+    role: development
+    stage: dev
+  # произвольная строка с явными часами:
+  # - name: "Интеграция с CRM"
+  #   stage: dev
+  #   hours: {development: 16, marketing: 0}
+  #   note: "Синхронизация заказов."
+
+# extras — блок «Дополнительно» без цены:
+# extras:
+#   - name: "Мультиязычность (английская версия)"
+#     role: development
+#     hours: {development: 40}
+#     price_type: hourly
+
+# assumptions — блок «Что не входит» на листе:
+# assumptions:
+#   - "Тексты и фото предоставляет заказчик"

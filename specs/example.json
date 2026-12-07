@@ -1,0 +1,249 @@
+{
+  "project": {
+    "domain": "example-shop.ru",
+    "customer": "ООО «Пример»",
+    "platform": "Laravel",
+    "rate_no_vat": 2600,
+    "vat_rate": 0.2,
+    "languages": [
+      "ru"
+    ],
+    "manager": "Имя Фамилия",
+    "phone": "8 (___) ___-__-__",
+    "email": "manager@example.com",
+    "portfolio": "example.com",
+    "deadline": "дд.мм.гггг",
+    "payment": "предоплата 50%, постоплата 50%",
+    "validity": "14 дней"
+  },
+  "variants": [
+    {
+      "sheet": "Индивидуальная разработка",
+      "platform": "Laravel",
+      "stages": [
+        {
+          "id": "tz",
+          "label": "Этап 1. Аналитика и черновик ТЗ"
+        },
+        {
+          "id": "design",
+          "label": "Этап 2. Проектирование и разработка дизайна"
+        },
+        {
+          "id": "dev",
+          "label": "Этап 3. Разработка и запуск"
+        }
+      ],
+      "assumptions": [],
+      "rows": [
+        {
+          "stage": "design",
+          "name": "Дизайн-макет: 404 / 503",
+          "note": "Страница ошибки, статичный макет.",
+          "hours": {
+            "design": 2
+          },
+          "page": true,
+          "page_type": "error_404"
+        },
+        {
+          "stage": "dev",
+          "name": "Разработка: 404 / 503",
+          "note": "Страница 404 (и 503 при необходимости).",
+          "hours": {
+            "development": 4
+          },
+          "page": true,
+          "page_type": "error_404"
+        },
+        {
+          "stage": "dev",
+          "name": "Разработка: Политики и согласия",
+          "note": "Текстовые страницы: Пользовательское соглашение, Согласие на обработку ПДн, Политика ПДн, Политика Cookies.",
+          "hours": {
+            "development": 2
+          },
+          "page": true,
+          "page_type": "policy_pages"
+        },
+        {
+          "stage": "design",
+          "name": "Дизайн-макет: Cookie-нотификатор",
+          "note": "Плашка/баннер согласия на cookies.",
+          "hours": {
+            "design": 2
+          },
+          "page": true,
+          "page_type": "cookie_notice"
+        },
+        {
+          "stage": "dev",
+          "name": "Разработка: Cookie-нотификатор",
+          "note": "Cookie-нотификатор + логика согласия.",
+          "hours": {
+            "development": 2
+          },
+          "page": true,
+          "page_type": "cookie_notice"
+        },
+        {
+          "stage": "design",
+          "name": "Дизайн-макет: Главная страница",
+          "note": "Финализация дизайн-концепции или сборка с нуля. Макет по согласованной концепции, 2 круга правок.",
+          "hours": {
+            "design": 16
+          },
+          "page": true,
+          "page_type": "main_page"
+        },
+        {
+          "stage": "dev",
+          "name": "Разработка: Главная страница",
+          "note": "Вёрстка и программирование главной страницы по дизайн-макету.",
+          "hours": {
+            "development": 70
+          },
+          "page": true,
+          "page_type": "main_page"
+        },
+        {
+          "stage": "design",
+          "name": "Дизайн-макет: Каталог продукции",
+          "note": "Страница типа каталог с фильтрацией и сортировкой.",
+          "hours": {
+            "design": 20
+          },
+          "page": true,
+          "page_type": "catalog_page"
+        },
+        {
+          "stage": "dev",
+          "name": "Разработка: Каталог продукции",
+          "note": "Каталог: фильтрация, ЧПУ, постраничная навигация, SEO-шаблоны.",
+          "hours": {
+            "development": 50
+          },
+          "page": true,
+          "page_type": "catalog_page"
+        },
+        {
+          "stage": "design",
+          "name": "Дизайн-макет: Карточка товара (1)",
+          "note": "Дизайн-макет детальной страницы (карточка товара/услуги/статьи).",
+          "hours": {
+            "design": 8
+          },
+          "page": true,
+          "page_type": "card_page"
+        },
+        {
+          "stage": "dev",
+          "name": "Разработка: Карточка товара (1)",
+          "note": "Шаблон детальной страницы: контент, связанные элементы, формы.",
+          "hours": {
+            "development": 16
+          },
+          "page": true,
+          "page_type": "card_page"
+        },
+        {
+          "stage": "design",
+          "name": "Дизайн-макет: Карточка товара (2)",
+          "note": "Дизайн-макет детальной страницы (карточка товара/услуги/статьи).",
+          "hours": {
+            "design": 8
+          },
+          "page": true,
+          "page_type": "card_page"
+        },
+        {
+          "stage": "dev",
+          "name": "Разработка: Карточка товара (2)",
+          "note": "Шаблон детальной страницы: контент, связанные элементы, формы.",
+          "hours": {
+            "development": 16
+          },
+          "page": true,
+          "page_type": "card_page"
+        },
+        {
+          "stage": "design",
+          "name": "Дизайн-макет: Контакты",
+          "note": "Страница контактов: карта, реквизиты, формы.",
+          "hours": {
+            "design": 4
+          },
+          "page": true,
+          "page_type": "contacts_page"
+        },
+        {
+          "stage": "dev",
+          "name": "Разработка: Контакты",
+          "note": "Контакты: карта, реквизиты, формы обратной связи.",
+          "hours": {
+            "development": 8
+          },
+          "page": true,
+          "page_type": "contacts_page"
+        },
+        {
+          "stage": "tz",
+          "name": "Анализ и исследование",
+          "item_id": "analytics_research",
+          "note": "1. Установочная сессия с Заказчиком.\n2. Цели проекта и критерии успеха.\n3. Анализ ЦА: портрет, потребности, поведение.\n4. Конкурентный анализ: сайты конкурентов, УТП.",
+          "hours": {
+            "marketing": 40,
+            "design": 16
+          }
+        },
+        {
+          "stage": "tz",
+          "name": "Начальная разработка ТЗ",
+          "item_id": "tz_draft",
+          "note": "1. Бизнес-требования. 2. Первичные технические требования. 3. Функциональные требования. Результат: черновик ТЗ.",
+          "hours": {
+            "development": 16
+          }
+        },
+        {
+          "stage": "design",
+          "name": "Дизайн-концепция главной страницы",
+          "item_id": "design_concept",
+          "note": "Одна-две концепции: до трёх экранов, десктоп. Не финальный макет под вёрстку.",
+          "hours": {
+            "design": 32
+          }
+        },
+        {
+          "stage": "dev",
+          "name": "Базовая SEO-оптимизация",
+          "item_id": "seo_basic",
+          "note": "sitemap.xml, robots.txt, мета-теги и шаблоны, 301-редиректы, подключение Метрики/Вебмастера.",
+          "hours": {
+            "development": 12,
+            "marketing": 12
+          }
+        },
+        {
+          "stage": "design",
+          "name": "Разработка адаптивных макетов",
+          "item_id": "adaptive_layouts",
+          "note": "Вариант 1 — 10–15% от суммы дизайна страниц; Вариант 2 — ~30%. Интерактивные макеты: +20% к странице.",
+          "percent_of": "design_page_hours",
+          "percent": 0.15,
+          "role": "design"
+        },
+        {
+          "stage": "dev",
+          "name": "Тестирование на DEV-версии",
+          "item_id": "dev_testing",
+          "note": "Адаптивность, функциональное тестирование (ручное+авто). Обычно 10–18% от разработки.",
+          "percent_of": "dev_hours",
+          "percent": 0.1,
+          "role": "development"
+        }
+      ],
+      "extras": []
+    }
+  ]
+}
