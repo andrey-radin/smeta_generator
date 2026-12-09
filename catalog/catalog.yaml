@@ -404,7 +404,7 @@ items:
     stage: dev
     name: "Расширенная SEO-оптимизация"
     optional: true
-    note: "Всё из базовой SEO, плюс: canonical для каждой страницы; микроразметка schema.org Organization/LocalBusiness; Open Graph разметка; FAQPage-разметка для блока вопросов; BreadcrumbList; alt-описания изображений; регистрация в Яндекс.Бизнес и 2ГИС; мониторинг позиций."
+    note: "Всё из базовой SEO, плюс техническая готовность к индексации: canonical для каждой страницы; микроразметка schema.org Organization/LocalBusiness; Open Graph разметка; FAQPage-разметка для блока вопросов; BreadcrumbList; alt-описания изображений. Работы по продвижению (семантика, SEO-тексты, справочники, мониторинг позиций) не входят."
     roles: {marketing: {range: [20, 60]}}
   - id: design_supervision
     stage: dev
