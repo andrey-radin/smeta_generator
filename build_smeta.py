@@ -360,6 +360,9 @@ def render_sheet(wb, title, vspec, project):
     extras = vspec.get("extras") or []
     if extras:
         ws.cell(row=cur, column=2, value="Дополнительные работы (вне основного объёма):").font = bold
+        ws.cell(row=cur, column=3,
+                value="Стоимость нормо-часа — по ставке сметы; объём часов "
+                      "определяется при согласовании.").font = Font(italic=True, size=9)
         cur += 1
         for ci, h in enumerate(col_headers, start=2):
             c = ws.cell(row=cur, column=ci, value=h)
@@ -373,7 +376,8 @@ def render_sheet(wb, title, vspec, project):
             role = ex.get("role", "development")
             for r in ROLES:
                 col = ROLE_COL[r]
-                ws[f"{col}{cur}"] = f"от {ex['hours']}" if r == role else "-"
+                ws[f"{col}{cur}"] = (f"от {ex['hours']}" if r == role and ex.get("hours")
+                                     else "-")
             ws[f"H{cur}"] = "-"
             ws[f"I{cur}"] = "-"
             for cc in range(2, 10):
@@ -574,8 +578,8 @@ def validate_spec(spec, cat):
                 errors.append(f"{etag}: пустое name")
             if ex.get("role", "development") not in ROLES:
                 errors.append(f"{etag}: неизвестная role «{ex.get('role')}»")
-            if not ex.get("hours"):
-                errors.append(f"{etag}: нет hours")
+            if ex.get("hours") and not isinstance(ex["hours"], (int, float, str)):
+                errors.append(f"{etag}: hours должен быть числом или строкой")
 
         team = {**(project.get("team") or {}), **(v.get("team") or {})}
         for role, t in team.items():
