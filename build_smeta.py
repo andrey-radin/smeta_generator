@@ -229,7 +229,7 @@ def render_sheet(wb, title, vspec, project):
     ws["B8"] = "Срок разработки:";                 ws["B8"].font = bold
     ws["C8"] = vspec.get("deadline", project.get("deadline", ""))
     ws["B9"] = "Форма сотрудничества:";           ws["B9"].font = bold
-    ws["C9"] = project.get("payment", "")
+    ws["C9"] = vspec.get("payment", project.get("payment", ""))
     ws["B10"] = "Срок действия предложения:";      ws["B10"].font = bold
     ws["C10"] = project.get("validity", "")
     ws["B11"] = "Портфолио:";                     ws["B11"].font = bold
