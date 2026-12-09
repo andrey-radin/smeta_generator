@@ -398,12 +398,13 @@ items:
   - id: seo_basic
     stage: dev
     name: "Базовая SEO-оптимизация"
-    note: "sitemap.xml, robots.txt, мета-теги и шаблоны, 301-редиректы, подключение Метрики/Вебмастера."
+    note: "ЧПУ-адреса для всех страниц; title, description, keywords для каждой страницы; заголовки H1–H3 с правильной иерархией; sitemap.xml и robots.txt; 301-редиректы со старых URL (если был старый сайт); подключение Яндекс.Метрики и Вебмастера."
     roles: {development: {range: [10, 15]}, marketing: {range: [8, 15]}}
   - id: seo_extended
     stage: dev
     name: "Расширенная SEO-оптимизация"
     optional: true
+    note: "Всё из базовой SEO, плюс: canonical для каждой страницы; микроразметка schema.org Organization/LocalBusiness; Open Graph разметка; FAQPage-разметка для блока вопросов; BreadcrumbList; alt-описания изображений; регистрация в Яндекс.Бизнес и 2ГИС; мониторинг позиций."
     roles: {marketing: {range: [20, 60]}}
   - id: design_supervision
     stage: dev
